@@ -72,6 +72,19 @@ export class Game {
 
     this.player.x += this.player.vx * deltaTime;
 
+    // Horizontal collision with solid platforms
+    for (const platform of this.platforms) {
+      if (this.intersects(this.player, platform)) {
+        if (this.player.vx > 0) {
+          this.player.x = platform.x - this.player.width;
+          this.player.vx = 0;
+        } else if (this.player.vx < 0) {
+          this.player.x = platform.x + platform.width;
+          this.player.vx = 0;
+        }
+      }
+    }
+
     // Keep player within horizontal canvas bounds
     this.player.x = Math.max(0, Math.min(this.width - this.player.width, this.player.x));
 
@@ -82,30 +95,35 @@ export class Game {
       this.player.onGround = false;
     }
 
-    // Apply gravity
+    // Apply gravity and vertical movement
     this.player.vy += this.player.gravity * deltaTime;
-    const prevBottom = this.player.y + this.player.height;
     this.player.y += this.player.vy * deltaTime;
     this.player.onGround = false;
 
-    // Platform collision (landing on top)
+    // Vertical collision with solid platforms (landing & ceiling)
     for (const platform of this.platforms) {
-      const withinX =
-        this.player.x + this.player.width > platform.x &&
-        this.player.x < platform.x + platform.width;
-      const crossedTop =
-        prevBottom <= platform.y &&
-        this.player.y + this.player.height >= platform.y;
-
-      if (withinX && crossedTop && this.player.vy >= 0) {
-        this.player.y = platform.y - this.player.height;
-        this.player.vy = 0;
-        this.player.onGround = true;
-        break;
+      if (this.intersects(this.player, platform)) {
+        if (this.player.vy >= 0) {
+          this.player.y = platform.y - this.player.height;
+          this.player.vy = 0;
+          this.player.onGround = true;
+        } else if (this.player.vy < 0) {
+          this.player.y = platform.y + platform.height;
+          this.player.vy = 0;
+        }
       }
     }
 
     this.syncUI();
+  }
+
+  intersects(a, b) {
+    return (
+      a.x < b.x + b.width &&
+      a.x + a.width > b.x &&
+      a.y < b.y + b.height &&
+      a.y + a.height > b.y
+    );
   }
 
   syncUI() {
