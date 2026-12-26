@@ -33,6 +33,8 @@ export class Game {
     this.elapsedTime = 0;
     this.isRunning = true;
     this.input.reversed = false;
+    this.inversionInterval = 6;
+    this.inversionTimer = this.inversionInterval;
 
     this.player = {
       x: 80,
@@ -58,7 +60,14 @@ export class Game {
 
     this.elapsedTime += deltaTime;
 
-    const { x, y } = this.input.getMovementVector();
+    // Periodic control inversion timer
+    this.inversionTimer -= deltaTime;
+    if (this.inversionTimer <= 0) {
+      this.input.reversed = !this.input.reversed;
+      this.inversionTimer = this.inversionInterval;
+    }
+
+    const { x } = this.input.getMovementVector();
     if (x !== 0) {
       this.player.facing = x > 0 ? 1 : -1;
     }
@@ -90,7 +99,10 @@ export class Game {
     this.player.x = Math.max(0, Math.min(this.width - this.player.width, this.player.x));
 
     // Jump when on ground
-    const wantsJump = y < 0 || this.input.keys.has('Space');
+    const wantsJump =
+      this.input.keys.has('Space') ||
+      this.input.keys.has('KeyW') ||
+      this.input.keys.has('ArrowUp');
     if (wantsJump && this.player.onGround) {
       this.player.vy = -this.player.jumpForce;
       this.player.onGround = false;
@@ -152,6 +164,31 @@ export class Game {
     this.drawBackground(ctx);
     this.drawPlatforms(ctx);
     this.drawPlayer(ctx);
+    this.drawInversionBanner(ctx);
+  }
+
+  drawInversionBanner(ctx) {
+    const isWarning = this.inversionTimer <= 1.5;
+    if (!this.input.reversed && !isWarning) return;
+
+    ctx.save();
+    ctx.font = 'bold 14px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+
+    if (isWarning) {
+      const nextMode = this.input.reversed ? 'NORMAL' : 'REVERSED';
+      ctx.fillStyle = 'rgba(245, 158, 11, 0.9)';
+      ctx.fillText(
+        `Switching to ${nextMode} in ${this.inversionTimer.toFixed(1)}s`,
+        this.width / 2,
+        28
+      );
+    } else if (this.input.reversed) {
+      ctx.fillStyle = 'rgba(244, 63, 94, 0.9)';
+      ctx.fillText('CONTROLS REVERSED (LEFT ↔ RIGHT)', this.width / 2, 28);
+    }
+
+    ctx.restore();
   }
 
   drawBackground(ctx) {
