@@ -6,7 +6,15 @@ export class InputHandler {
     this.keys = new Set();
     this.reversed = false;
 
+    const gameKeys = new Set([
+      'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown',
+      'KeyA', 'KeyD', 'KeyW', 'KeyS', 'Space',
+    ]);
+
     window.addEventListener('keydown', (e) => {
+      if (gameKeys.has(e.code)) {
+        e.preventDefault();
+      }
       this.keys.add(e.code);
     });
 

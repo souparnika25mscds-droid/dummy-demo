@@ -61,7 +61,15 @@ export class Game {
     if (x !== 0) {
       this.player.facing = x > 0 ? 1 : -1;
     }
-    this.player.vx = x * this.player.speed;
+
+    // Smooth horizontal acceleration and deceleration
+    const targetVx = x * this.player.speed;
+    const accel = x !== 0 ? 14 : 10;
+    this.player.vx += (targetVx - this.player.vx) * Math.min(1, accel * deltaTime);
+    if (Math.abs(this.player.vx) < 1 && x === 0) {
+      this.player.vx = 0;
+    }
+
     this.player.x += this.player.vx * deltaTime;
 
     // Keep player within horizontal canvas bounds
