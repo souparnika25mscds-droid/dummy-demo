@@ -47,6 +47,8 @@ export class Game {
     this.health = this.maxHealth;
     this.invulnerableTimer = 0;
     this.isRunning = true;
+    this.isVictory = false;
+    this.pendingNextLevel = false;
     this.input.reversed = false;
     this.transitionFlash = 0;
 
@@ -179,9 +181,12 @@ export class Game {
       }
     }
 
-    // Advance to Level 2 at 300 points
+    // Level completion conditions
     if (this.level === 1 && this.score >= 300) {
-      this.loadLevel(2);
+      this.pendingNextLevel = true;
+    } else if (this.level === 2 && this.score >= 800) {
+      this.isVictory = true;
+      this.isRunning = false;
     }
 
     this.syncUI();
@@ -216,6 +221,14 @@ export class Game {
   }
 
   update(deltaTime) {
+    if (this.pendingNextLevel) {
+      if (this.input.keys.has('Space') || this.input.keys.has('Enter')) {
+        this.pendingNextLevel = false;
+        this.loadLevel(2);
+      }
+      return;
+    }
+
     if (!this.isRunning) return;
 
     this.elapsedTime += deltaTime;
@@ -366,9 +379,12 @@ export class Game {
       }
     }
 
-    // Advance to Level 2 at 300 points
+    // Level completion conditions
     if (this.level === 1 && this.score >= 300) {
-      this.loadLevel(2);
+      this.pendingNextLevel = true;
+    } else if (this.level === 2 && this.score >= 800) {
+      this.isVictory = true;
+      this.isRunning = false;
     }
 
     this.syncUI();
@@ -451,13 +467,27 @@ export class Game {
       ctx.fillRect(0, 0, this.width, this.height);
     }
 
-    if (!this.isRunning) {
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+    if (this.pendingNextLevel) {
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
       ctx.fillRect(0, 0, this.width, this.height);
-      ctx.fillStyle = '#f8fafc';
+      ctx.fillStyle = '#4ade80';
       ctx.font = 'bold 32px system-ui, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('GAME OVER', this.width / 2, this.height / 2 - 10);
+      ctx.fillText('LEVEL 1 COMPLETE!', this.width / 2, this.height / 2 - 12);
+      ctx.font = '16px system-ui, sans-serif';
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillText('Press Space or Enter to continue to Level 2', this.width / 2, this.height / 2 + 24);
+    } else if (!this.isRunning) {
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+      ctx.fillRect(0, 0, this.width, this.height);
+      ctx.fillStyle = this.isVictory ? '#4ade80' : '#f8fafc';
+      ctx.font = 'bold 32px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(
+        this.isVictory ? 'LEVEL 2 COMPLETE! YOU WIN!' : 'GAME OVER',
+        this.width / 2,
+        this.height / 2 - 12
+      );
       ctx.font = '16px system-ui, sans-serif';
       ctx.fillStyle = '#94a3b8';
       ctx.fillText(`Final Score: ${this.score} — Click Restart to play again`, this.width / 2, this.height / 2 + 24);
