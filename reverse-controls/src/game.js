@@ -53,6 +53,16 @@ export class Game {
       color: '#4ade80',
     };
 
+    // Keep player within vertical canvas bounds
+    if (this.player.y < 0) {
+      this.player.y = 0;
+      if (this.player.vy < 0) this.player.vy = 0;
+    } else if (this.player.y + this.player.height > this.height) {
+      this.player.y = this.height - this.player.height;
+      this.player.vy = 0;
+      this.player.onGround = true;
+    }
+
     this.syncUI();
   }
 
@@ -102,7 +112,13 @@ export class Game {
     }
 
     // Keep player within horizontal canvas bounds
-    this.player.x = Math.max(0, Math.min(this.width - this.player.width, this.player.x));
+    if (this.player.x < 0) {
+      this.player.x = 0;
+      this.player.vx = 0;
+    } else if (this.player.x + this.player.width > this.width) {
+      this.player.x = this.width - this.player.width;
+      this.player.vx = 0;
+    }
 
     // Jump when on ground
     const wantsJump =
@@ -137,6 +153,16 @@ export class Game {
           this.player.vy = 0;
         }
       }
+    }
+
+    // Keep player within vertical canvas bounds
+    if (this.player.y < 0) {
+      this.player.y = 0;
+      if (this.player.vy < 0) this.player.vy = 0;
+    } else if (this.player.y + this.player.height > this.height) {
+      this.player.y = this.height - this.player.height;
+      this.player.vy = 0;
+      this.player.onGround = true;
     }
 
     this.syncUI();
