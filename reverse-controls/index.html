@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reverse Controls</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="game-container">
+    <header id="hud">
+      <h1>Reverse Controls</h1>
+      <div id="status">Controls: <span id="control-mode">NORMAL</span></div>
+    </header>
+    <canvas id="game-canvas" width="960" height="540"></canvas>
+    <footer id="controls-hint">
+      <span>Move: <strong>A / D</strong> or <strong>← / →</strong></span>
+      <span>Jump: <strong>W / ↑ / Space</strong></span>
+    </footer>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
