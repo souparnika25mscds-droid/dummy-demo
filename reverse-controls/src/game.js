@@ -42,45 +42,75 @@ export class Game {
     this.scoreFloat = 0;
     this.elapsedTime = 0;
     this.difficulty = 1;
+    this.level = 1;
     this.maxHealth = 3;
     this.health = this.maxHealth;
     this.invulnerableTimer = 0;
     this.isRunning = true;
     this.input.reversed = false;
-    this.inversionInterval = 6;
-    this.inversionTimer = this.inversionInterval;
     this.transitionFlash = 0;
 
-    this.movingHazards = [
-      {
-        // Horizontal patrol hazard
-        x: 340,
-        y: this.height - this.groundHeight - 28,
-        width: 24,
-        height: 24,
-        vx: 140,
-        vy: 0,
-        minX: 340,
-        maxX: 570,
-        pattern: 'horizontal',
-      },
-      {
-        // Vertical bobbing hazard
-        x: 495,
-        y: this.height - 320,
-        width: 22,
-        height: 22,
-        vx: 0,
-        vy: 110,
-        minY: this.height - 390,
-        maxY: this.height - 250,
-        pattern: 'vertical',
-      },
-    ];
+    this.loadLevel(1);
+    this.syncUI();
+  }
+
+  loadLevel(level) {
+    this.level = level;
+    const h = this.height;
+    const w = this.width;
+
+    if (level === 1) {
+      this.inversionInterval = 6;
+      this.inversionTimer = this.inversionInterval;
+      this.platforms = [
+        { x: 0, y: h - this.groundHeight, width: w, height: this.groundHeight, isGround: true },
+        { x: 140, y: h - 150, width: 170, height: 18 },
+        { x: 390, y: h - 220, width: 180, height: 18 },
+        { x: 650, y: h - 160, width: 170, height: 18 },
+        { x: 240, y: h - 320, width: 150, height: 18 },
+        { x: 540, y: h - 340, width: 160, height: 18 },
+      ];
+      this.hazards = [
+        { x: 260, y: h - this.groundHeight - 14, width: 72, height: 14 },
+        { x: 610, y: h - this.groundHeight - 14, width: 84, height: 14 },
+        { x: 465, y: h - 220 - 14, width: 36, height: 14 },
+        { x: 605, y: h - 340 - 14, width: 36, height: 14 },
+      ];
+      this.movingHazards = [
+        { x: 340, y: h - this.groundHeight - 28, width: 24, height: 24, vx: 140, vy: 0, minX: 340, maxX: 570, pattern: 'horizontal' },
+        { x: 495, y: h - 320, width: 22, height: 22, vx: 0, vy: 110, minY: h - 390, maxY: h - 250, pattern: 'vertical' },
+      ];
+    } else {
+      // Level 2: Narrower platforms, competing hazards, faster inversions
+      this.inversionInterval = 4.5;
+      this.inversionTimer = this.inversionInterval;
+      this.platforms = [
+        { x: 0, y: h - this.groundHeight, width: w, height: this.groundHeight, isGround: true },
+        { x: 110, y: h - 145, width: 130, height: 18 },
+        { x: 320, y: h - 215, width: 120, height: 18 },
+        { x: 530, y: h - 165, width: 130, height: 18 },
+        { x: 730, y: h - 245, width: 125, height: 18 },
+        { x: 210, y: h - 325, width: 120, height: 18 },
+        { x: 470, y: h - 345, width: 130, height: 18 },
+      ];
+      this.hazards = [
+        { x: 210, y: h - this.groundHeight - 14, width: 84, height: 14 },
+        { x: 450, y: h - this.groundHeight - 14, width: 96, height: 14 },
+        { x: 700, y: h - this.groundHeight - 14, width: 84, height: 14 },
+        { x: 365, y: h - 215 - 14, width: 36, height: 14 },
+        { x: 520, y: h - 345 - 14, width: 36, height: 14 },
+      ];
+      this.movingHazards = [
+        { x: 290, y: h - this.groundHeight - 28, width: 24, height: 24, vx: 170, vy: 0, minX: 290, maxX: 660, pattern: 'horizontal' },
+        { x: 640, y: h - 260, width: 24, height: 24, vx: -155, vy: 0, minX: 430, maxX: 720, pattern: 'horizontal' },
+        { x: 270, y: h - 290, width: 22, height: 22, vx: 0, vy: 130, minY: h - 380, maxY: h - 220, pattern: 'vertical' },
+        { x: 685, y: h - 330, width: 22, height: 22, vx: 0, vy: -130, minY: h - 395, maxY: h - 210, pattern: 'vertical' },
+      ];
+    }
 
     this.player = {
-      x: 80,
-      y: this.height - this.groundHeight - 40,
+      x: 60,
+      y: h - this.groundHeight - 40,
       width: 32,
       height: 40,
       vx: 0,
@@ -93,6 +123,7 @@ export class Game {
       facing: 1,
       color: '#4ade80',
     };
+  }
 
     // Keep player within vertical canvas bounds
     if (this.player.y < 0) {
@@ -146,6 +177,11 @@ export class Game {
       if (this.health <= 0) {
         this.isRunning = false;
       }
+    }
+
+    // Advance to Level 2 at 300 points
+    if (this.level === 1 && this.score >= 300) {
+      this.loadLevel(2);
     }
 
     this.syncUI();
@@ -330,6 +366,11 @@ export class Game {
       }
     }
 
+    // Advance to Level 2 at 300 points
+    if (this.level === 1 && this.score >= 300) {
+      this.loadLevel(2);
+    }
+
     this.syncUI();
   }
 
@@ -377,6 +418,9 @@ export class Game {
     }
     if (this.ui.statusPill) {
       this.ui.statusPill.classList.toggle('reversed', this.input.reversed);
+    }
+    if (this.ui.level) {
+      this.ui.level.textContent = String(this.level);
     }
     if (this.ui.health) {
       this.ui.health.textContent = String(this.health);
