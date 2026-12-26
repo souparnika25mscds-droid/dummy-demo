@@ -7,6 +7,7 @@ const ctx = canvas.getContext('2d');
 const ui = {
   statusPill: document.getElementById('status'),
   controlMode: document.getElementById('control-mode'),
+  health: document.getElementById('health'),
   score: document.getElementById('score'),
   timer: document.getElementById('timer'),
   restartBtn: document.getElementById('restart-btn'),

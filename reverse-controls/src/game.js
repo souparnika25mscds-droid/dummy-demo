@@ -42,6 +42,9 @@ export class Game {
     this.scoreFloat = 0;
     this.elapsedTime = 0;
     this.difficulty = 1;
+    this.maxHealth = 3;
+    this.health = this.maxHealth;
+    this.invulnerableTimer = 0;
     this.isRunning = true;
     this.input.reversed = false;
     this.inversionInterval = 6;
@@ -130,9 +133,19 @@ export class Game {
       }
     }
 
+    if (this.invulnerableTimer > 0) {
+      this.invulnerableTimer = Math.max(0, this.invulnerableTimer - deltaTime);
+    }
+
     // Check hazard collisions
-    if (this.checkHazardCollisions()) {
-      this.isRunning = false;
+    if (this.invulnerableTimer <= 0 && this.checkHazardCollisions()) {
+      this.health = Math.max(0, this.health - 1);
+      this.invulnerableTimer = 1.2;
+      this.transitionFlash = 0.35;
+
+      if (this.health <= 0) {
+        this.isRunning = false;
+      }
     }
 
     this.syncUI();
@@ -302,9 +315,19 @@ export class Game {
       }
     }
 
+    if (this.invulnerableTimer > 0) {
+      this.invulnerableTimer = Math.max(0, this.invulnerableTimer - deltaTime);
+    }
+
     // Check hazard collisions
-    if (this.checkHazardCollisions()) {
-      this.isRunning = false;
+    if (this.invulnerableTimer <= 0 && this.checkHazardCollisions()) {
+      this.health = Math.max(0, this.health - 1);
+      this.invulnerableTimer = 1.2;
+      this.transitionFlash = 0.35;
+
+      if (this.health <= 0) {
+        this.isRunning = false;
+      }
     }
 
     this.syncUI();
@@ -354,6 +377,10 @@ export class Game {
     }
     if (this.ui.statusPill) {
       this.ui.statusPill.classList.toggle('reversed', this.input.reversed);
+    }
+    if (this.ui.health) {
+      this.ui.health.textContent = String(this.health);
+      this.ui.health.style.color = this.health <= 1 ? '#f43f5e' : '#4ade80';
     }
     if (this.ui.score) {
       this.ui.score.textContent = String(this.score);
@@ -533,6 +560,9 @@ export class Game {
   }
 
   drawPlayer(ctx) {
+    if (this.invulnerableTimer > 0 && Math.floor(this.invulnerableTimer * 12) % 2 === 0) {
+      return;
+    }
     const { x, y, width, height, color, facing } = this.player;
 
     // Body
