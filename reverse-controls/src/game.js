@@ -80,14 +80,28 @@ export class Game {
     this.score = Math.floor(this.scoreFloat);
 
     // Check hazard collisions
-    for (const hazard of this.hazards) {
-      if (this.intersects(this.player, hazard)) {
-        this.isRunning = false;
-        break;
-      }
+    if (this.checkHazardCollisions()) {
+      this.isRunning = false;
     }
 
     this.syncUI();
+  }
+
+  checkHazardCollisions() {
+    const padX = 4;
+    const padY = 3;
+    for (const hazard of this.hazards) {
+      const hitbox = {
+        x: hazard.x + padX,
+        y: hazard.y + padY,
+        width: hazard.width - padX * 2,
+        height: hazard.height - padY,
+      };
+      if (this.intersects(this.player, hitbox)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   update(deltaTime) {
@@ -202,14 +216,28 @@ export class Game {
     this.score = Math.floor(this.scoreFloat);
 
     // Check hazard collisions
-    for (const hazard of this.hazards) {
-      if (this.intersects(this.player, hazard)) {
-        this.isRunning = false;
-        break;
-      }
+    if (this.checkHazardCollisions()) {
+      this.isRunning = false;
     }
 
     this.syncUI();
+  }
+
+  checkHazardCollisions() {
+    const padX = 4;
+    const padY = 3;
+    for (const hazard of this.hazards) {
+      const hitbox = {
+        x: hazard.x + padX,
+        y: hazard.y + padY,
+        width: hazard.width - padX * 2,
+        height: hazard.height - padY,
+      };
+      if (this.intersects(this.player, hitbox)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   intersects(a, b) {
