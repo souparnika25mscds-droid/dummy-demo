@@ -41,6 +41,7 @@ export class Game {
     this.score = 0;
     this.scoreFloat = 0;
     this.elapsedTime = 0;
+    this.difficulty = 1;
     this.isRunning = true;
     this.input.reversed = false;
     this.inversionInterval = 6;
@@ -106,10 +107,10 @@ export class Game {
     this.scoreFloat += survivalRate * deltaTime + movementBonus;
     this.score = Math.floor(this.scoreFloat);
 
-    // Update moving hazards
+    // Update moving hazards (speed scales with difficulty)
     for (const mh of this.movingHazards) {
       if (mh.pattern === 'horizontal') {
-        mh.x += mh.vx * deltaTime;
+        mh.x += mh.vx * this.difficulty * deltaTime;
         if (mh.x <= mh.minX) {
           mh.x = mh.minX;
           mh.vx = Math.abs(mh.vx);
@@ -118,7 +119,7 @@ export class Game {
           mh.vx = -Math.abs(mh.vx);
         }
       } else if (mh.pattern === 'vertical') {
-        mh.y += mh.vy * deltaTime;
+        mh.y += mh.vy * this.difficulty * deltaTime;
         if (mh.y <= mh.minY) {
           mh.y = mh.minY;
           mh.vy = Math.abs(mh.vy);
@@ -169,13 +170,15 @@ export class Game {
     if (!this.isRunning) return;
 
     this.elapsedTime += deltaTime;
+    this.difficulty = 1 + Math.min(1.5, this.elapsedTime / 45);
 
-    // Periodic control inversion timer
+    // Periodic control inversion timer (frequency increases with difficulty)
     this.inversionTimer -= deltaTime;
     if (this.inversionTimer <= 0) {
       const wasReversed = this.input.reversed;
       this.input.reversed = !this.input.reversed;
-      this.inversionTimer += this.inversionInterval;
+      const currentInterval = Math.max(2.5, this.inversionInterval - (this.difficulty - 1) * 2.0);
+      this.inversionTimer += currentInterval;
       this.transitionFlash = 0.35;
 
       // Bonus for surviving a full reversed-controls challenge
@@ -276,10 +279,10 @@ export class Game {
     this.scoreFloat += survivalRate * deltaTime + movementBonus;
     this.score = Math.floor(this.scoreFloat);
 
-    // Update moving hazards
+    // Update moving hazards (speed scales with difficulty)
     for (const mh of this.movingHazards) {
       if (mh.pattern === 'horizontal') {
-        mh.x += mh.vx * deltaTime;
+        mh.x += mh.vx * this.difficulty * deltaTime;
         if (mh.x <= mh.minX) {
           mh.x = mh.minX;
           mh.vx = Math.abs(mh.vx);
@@ -288,7 +291,7 @@ export class Game {
           mh.vx = -Math.abs(mh.vx);
         }
       } else if (mh.pattern === 'vertical') {
-        mh.y += mh.vy * deltaTime;
+        mh.y += mh.vy * this.difficulty * deltaTime;
         if (mh.y <= mh.minY) {
           mh.y = mh.minY;
           mh.vy = Math.abs(mh.vy);
