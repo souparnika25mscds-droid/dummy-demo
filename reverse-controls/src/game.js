@@ -35,6 +35,7 @@ export class Game {
     this.input.reversed = false;
     this.inversionInterval = 6;
     this.inversionTimer = this.inversionInterval;
+    this.transitionFlash = 0;
 
     this.player = {
       x: 80,
@@ -64,7 +65,12 @@ export class Game {
     this.inversionTimer -= deltaTime;
     if (this.inversionTimer <= 0) {
       this.input.reversed = !this.input.reversed;
-      this.inversionTimer = this.inversionInterval;
+      this.inversionTimer += this.inversionInterval;
+      this.transitionFlash = 0.35;
+    }
+
+    if (this.transitionFlash > 0) {
+      this.transitionFlash = Math.max(0, this.transitionFlash - deltaTime);
     }
 
     const { x } = this.input.getMovementVector();
@@ -148,6 +154,7 @@ export class Game {
   syncUI() {
     if (this.ui.controlMode) {
       this.ui.controlMode.textContent = this.input.reversed ? 'REVERSED' : 'NORMAL';
+      this.ui.controlMode.style.color = this.input.reversed ? '#f43f5e' : '#38bdf8';
     }
     if (this.ui.score) {
       this.ui.score.textContent = String(this.score);
@@ -165,6 +172,11 @@ export class Game {
     this.drawPlatforms(ctx);
     this.drawPlayer(ctx);
     this.drawInversionBanner(ctx);
+
+    if (this.transitionFlash > 0) {
+      ctx.fillStyle = `rgba(244, 63, 94, ${this.transitionFlash * 0.25})`;
+      ctx.fillRect(0, 0, this.width, this.height);
+    }
   }
 
   drawInversionBanner(ctx) {
