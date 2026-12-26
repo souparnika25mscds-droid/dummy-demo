@@ -30,6 +30,7 @@ export class Game {
 
   reset() {
     this.score = 0;
+    this.scoreFloat = 0;
     this.elapsedTime = 0;
     this.isRunning = true;
     this.input.reversed = false;
@@ -63,6 +64,12 @@ export class Game {
       this.player.onGround = true;
     }
 
+    // Score based on survival (2x during reversed controls) and active movement
+    const survivalRate = this.input.reversed ? 20 : 10;
+    const movementBonus = Math.abs(this.player.vx) * deltaTime * 0.05;
+    this.scoreFloat += survivalRate * deltaTime + movementBonus;
+    this.score = Math.floor(this.scoreFloat);
+
     this.syncUI();
   }
 
@@ -74,9 +81,15 @@ export class Game {
     // Periodic control inversion timer
     this.inversionTimer -= deltaTime;
     if (this.inversionTimer <= 0) {
+      const wasReversed = this.input.reversed;
       this.input.reversed = !this.input.reversed;
       this.inversionTimer += this.inversionInterval;
       this.transitionFlash = 0.35;
+
+      // Bonus for surviving a full reversed-controls challenge
+      if (wasReversed) {
+        this.scoreFloat += 50;
+      }
     }
 
     if (this.transitionFlash > 0) {
@@ -164,6 +177,12 @@ export class Game {
       this.player.vy = 0;
       this.player.onGround = true;
     }
+
+    // Score based on survival (2x during reversed controls) and active movement
+    const survivalRate = this.input.reversed ? 20 : 10;
+    const movementBonus = Math.abs(this.player.vx) * deltaTime * 0.05;
+    this.scoreFloat += survivalRate * deltaTime + movementBonus;
+    this.score = Math.floor(this.scoreFloat);
 
     this.syncUI();
   }
