@@ -400,6 +400,7 @@ export class Game {
     this.drawMovingHazards(ctx);
     this.drawPlayer(ctx);
     this.drawInversionBanner(ctx);
+    this.drawTutorialHint(ctx);
 
     if (this.transitionFlash > 0) {
       ctx.fillStyle = `rgba(244, 63, 94, ${this.transitionFlash * 0.25})`;
@@ -461,6 +462,26 @@ export class Game {
       ctx.arc(cx - 2, cy - 2, r * 0.35, 0, Math.PI * 2);
       ctx.fill();
     }
+  }
+
+  drawTutorialHint(ctx) {
+    if (!this.isRunning || this.elapsedTime > 18) return;
+
+    let message = '';
+    if (this.elapsedTime < 5) {
+      message = 'Level 1 (Tutorial): Move with A/D or ←/→ • Jump with W/↑/Space';
+    } else if (this.elapsedTime < 11) {
+      message = 'Controls flip periodically! Watch the top banner to adapt.';
+    } else {
+      message = 'Avoid red spikes & moving orbs — survive to boost your score!';
+    }
+
+    ctx.save();
+    ctx.font = '600 13px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(226, 232, 240, 0.85)';
+    ctx.fillText(message, this.width / 2, this.height - 24);
+    ctx.restore();
   }
 
   drawInversionBanner(ctx) {
