@@ -47,6 +47,33 @@ export class Game {
     this.inversionTimer = this.inversionInterval;
     this.transitionFlash = 0;
 
+    this.movingHazards = [
+      {
+        // Horizontal patrol hazard
+        x: 340,
+        y: this.height - this.groundHeight - 28,
+        width: 24,
+        height: 24,
+        vx: 140,
+        vy: 0,
+        minX: 340,
+        maxX: 570,
+        pattern: 'horizontal',
+      },
+      {
+        // Vertical bobbing hazard
+        x: 495,
+        y: this.height - 320,
+        width: 22,
+        height: 22,
+        vx: 0,
+        vy: 110,
+        minY: this.height - 390,
+        maxY: this.height - 250,
+        pattern: 'vertical',
+      },
+    ];
+
     this.player = {
       x: 80,
       y: this.height - this.groundHeight - 40,
@@ -79,6 +106,29 @@ export class Game {
     this.scoreFloat += survivalRate * deltaTime + movementBonus;
     this.score = Math.floor(this.scoreFloat);
 
+    // Update moving hazards
+    for (const mh of this.movingHazards) {
+      if (mh.pattern === 'horizontal') {
+        mh.x += mh.vx * deltaTime;
+        if (mh.x <= mh.minX) {
+          mh.x = mh.minX;
+          mh.vx = Math.abs(mh.vx);
+        } else if (mh.x + mh.width >= mh.maxX) {
+          mh.x = mh.maxX - mh.width;
+          mh.vx = -Math.abs(mh.vx);
+        }
+      } else if (mh.pattern === 'vertical') {
+        mh.y += mh.vy * deltaTime;
+        if (mh.y <= mh.minY) {
+          mh.y = mh.minY;
+          mh.vy = Math.abs(mh.vy);
+        } else if (mh.y + mh.height >= mh.maxY) {
+          mh.y = mh.maxY - mh.height;
+          mh.vy = -Math.abs(mh.vy);
+        }
+      }
+    }
+
     // Check hazard collisions
     if (this.checkHazardCollisions()) {
       this.isRunning = false;
@@ -96,6 +146,17 @@ export class Game {
         y: hazard.y + padY,
         width: hazard.width - padX * 2,
         height: hazard.height - padY,
+      };
+      if (this.intersects(this.player, hitbox)) {
+        return true;
+      }
+    }
+    for (const mh of this.movingHazards) {
+      const hitbox = {
+        x: mh.x + 3,
+        y: mh.y + 3,
+        width: mh.width - 6,
+        height: mh.height - 6,
       };
       if (this.intersects(this.player, hitbox)) {
         return true;
@@ -215,6 +276,29 @@ export class Game {
     this.scoreFloat += survivalRate * deltaTime + movementBonus;
     this.score = Math.floor(this.scoreFloat);
 
+    // Update moving hazards
+    for (const mh of this.movingHazards) {
+      if (mh.pattern === 'horizontal') {
+        mh.x += mh.vx * deltaTime;
+        if (mh.x <= mh.minX) {
+          mh.x = mh.minX;
+          mh.vx = Math.abs(mh.vx);
+        } else if (mh.x + mh.width >= mh.maxX) {
+          mh.x = mh.maxX - mh.width;
+          mh.vx = -Math.abs(mh.vx);
+        }
+      } else if (mh.pattern === 'vertical') {
+        mh.y += mh.vy * deltaTime;
+        if (mh.y <= mh.minY) {
+          mh.y = mh.minY;
+          mh.vy = Math.abs(mh.vy);
+        } else if (mh.y + mh.height >= mh.maxY) {
+          mh.y = mh.maxY - mh.height;
+          mh.vy = -Math.abs(mh.vy);
+        }
+      }
+    }
+
     // Check hazard collisions
     if (this.checkHazardCollisions()) {
       this.isRunning = false;
@@ -232,6 +316,17 @@ export class Game {
         y: hazard.y + padY,
         width: hazard.width - padX * 2,
         height: hazard.height - padY,
+      };
+      if (this.intersects(this.player, hitbox)) {
+        return true;
+      }
+    }
+    for (const mh of this.movingHazards) {
+      const hitbox = {
+        x: mh.x + 3,
+        y: mh.y + 3,
+        width: mh.width - 6,
+        height: mh.height - 6,
       };
       if (this.intersects(this.player, hitbox)) {
         return true;
@@ -272,6 +367,7 @@ export class Game {
     this.drawBackground(ctx);
     this.drawPlatforms(ctx);
     this.drawHazards(ctx);
+    this.drawMovingHazards(ctx);
     this.drawPlayer(ctx);
     this.drawInversionBanner(ctx);
 
@@ -308,6 +404,32 @@ export class Game {
         ctx.closePath();
         ctx.fill();
       }
+    }
+  }
+
+  drawMovingHazards(ctx) {
+    for (const mh of this.movingHazards) {
+      const cx = mh.x + mh.width / 2;
+      const cy = mh.y + mh.height / 2;
+      const r = mh.width / 2;
+
+      // Outer glow
+      ctx.fillStyle = 'rgba(244, 63, 94, 0.28)';
+      ctx.beginPath();
+      ctx.arc(cx, cy, r + 4, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Core orb
+      ctx.fillStyle = '#f43f5e';
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Inner highlight
+      ctx.fillStyle = '#fecdd3';
+      ctx.beginPath();
+      ctx.arc(cx - 2, cy - 2, r * 0.35, 0, Math.PI * 2);
+      ctx.fill();
     }
   }
 
