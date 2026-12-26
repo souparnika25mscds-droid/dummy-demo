@@ -18,6 +18,15 @@ export class Game {
       { x: 540, y: height - 340, width: 160, height: 18 },
     ];
 
+    this.hazards = [
+      // Ground danger zones
+      { x: 260, y: height - this.groundHeight - 14, width: 72, height: 14 },
+      { x: 610, y: height - this.groundHeight - 14, width: 84, height: 14 },
+      // Platform spikes
+      { x: 465, y: height - 220 - 14, width: 36, height: 14 },
+      { x: 605, y: height - 340 - 14, width: 36, height: 14 },
+    ];
+
     this.stars = Array.from({ length: 45 }, (_, i) => ({
       x: (i * 197) % width,
       y: (i * 89) % (height - 180),
@@ -69,6 +78,14 @@ export class Game {
     const movementBonus = Math.abs(this.player.vx) * deltaTime * 0.05;
     this.scoreFloat += survivalRate * deltaTime + movementBonus;
     this.score = Math.floor(this.scoreFloat);
+
+    // Check hazard collisions
+    for (const hazard of this.hazards) {
+      if (this.intersects(this.player, hazard)) {
+        this.isRunning = false;
+        break;
+      }
+    }
 
     this.syncUI();
   }
@@ -184,6 +201,14 @@ export class Game {
     this.scoreFloat += survivalRate * deltaTime + movementBonus;
     this.score = Math.floor(this.scoreFloat);
 
+    // Check hazard collisions
+    for (const hazard of this.hazards) {
+      if (this.intersects(this.player, hazard)) {
+        this.isRunning = false;
+        break;
+      }
+    }
+
     this.syncUI();
   }
 
@@ -218,12 +243,43 @@ export class Game {
   render(ctx) {
     this.drawBackground(ctx);
     this.drawPlatforms(ctx);
+    this.drawHazards(ctx);
     this.drawPlayer(ctx);
     this.drawInversionBanner(ctx);
 
     if (this.transitionFlash > 0) {
       ctx.fillStyle = `rgba(244, 63, 94, ${this.transitionFlash * 0.25})`;
       ctx.fillRect(0, 0, this.width, this.height);
+    }
+
+    if (!this.isRunning) {
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+      ctx.fillRect(0, 0, this.width, this.height);
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = 'bold 32px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('GAME OVER', this.width / 2, this.height / 2 - 10);
+      ctx.font = '16px system-ui, sans-serif';
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText(`Final Score: ${this.score} — Click Restart to play again`, this.width / 2, this.height / 2 + 24);
+    }
+  }
+
+  drawHazards(ctx) {
+    for (const hazard of this.hazards) {
+      const spikeWidth = 12;
+      const count = Math.floor(hazard.width / spikeWidth);
+
+      ctx.fillStyle = '#f43f5e';
+      for (let i = 0; i < count; i++) {
+        const sx = hazard.x + i * spikeWidth;
+        ctx.beginPath();
+        ctx.moveTo(sx, hazard.y + hazard.height);
+        ctx.lineTo(sx + spikeWidth / 2, hazard.y);
+        ctx.lineTo(sx + spikeWidth, hazard.y + hazard.height);
+        ctx.closePath();
+        ctx.fill();
+      }
     }
   }
 
