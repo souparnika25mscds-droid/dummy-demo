@@ -45,6 +45,7 @@ export class Game {
       jumpForce: 480,
       gravity: 1100,
       onGround: true,
+      facing: 1,
       color: '#4ade80',
     };
 
@@ -57,6 +58,9 @@ export class Game {
     this.elapsedTime += deltaTime;
 
     const { x, y } = this.input.getMovementVector();
+    if (x !== 0) {
+      this.player.facing = x > 0 ? 1 : -1;
+    }
     this.player.vx = x * this.player.speed;
     this.player.x += this.player.vx * deltaTime;
 
@@ -180,12 +184,30 @@ export class Game {
   }
 
   drawPlayer(ctx) {
-    const { x, y, width, height, color } = this.player;
-    ctx.fillStyle = color;
-    ctx.fillRect(x, y, width, height);
+    const { x, y, width, height, color, facing } = this.player;
 
-    // Visor detail
+    // Body
+    ctx.fillStyle = color;
+    ctx.fillRect(x, y + 4, width, height - 8);
+
+    // Top antenna/crest
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillRect(x + width / 2 - 3, y, 6, 4);
+
+    // Visor shifted toward facing direction
+    const visorWidth = width - 12;
+    const visorX = facing > 0 ? x + 9 : x + 3;
     ctx.fillStyle = '#0f172a';
-    ctx.fillRect(x + 6, y + 8, width - 12, 8);
+    ctx.fillRect(visorX, y + 10, visorWidth, 9);
+
+    // Glowing eye inside visor
+    const eyeX = facing > 0 ? visorX + visorWidth - 6 : visorX + 2;
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillRect(eyeX, y + 13, 4, 4);
+
+    // Feet
+    ctx.fillStyle = '#166534';
+    ctx.fillRect(x + 3, y + height - 4, 10, 4);
+    ctx.fillRect(x + width - 13, y + height - 4, 10, 4);
   }
 }
