@@ -42,8 +42,9 @@ export class Game {
       vx: 0,
       vy: 0,
       speed: 260,
-      jumpForce: 480,
+      jumpForce: 540,
       gravity: 1100,
+      maxFallSpeed: 750,
       onGround: true,
       facing: 1,
       color: '#4ade80',
@@ -93,10 +94,16 @@ export class Game {
     if (wantsJump && this.player.onGround) {
       this.player.vy = -this.player.jumpForce;
       this.player.onGround = false;
+    } else if (!wantsJump && this.player.vy < -120) {
+      // Variable jump height when releasing jump key early
+      this.player.vy *= 0.6;
     }
 
-    // Apply gravity and vertical movement
-    this.player.vy += this.player.gravity * deltaTime;
+    // Apply gravity and vertical movement (clamped to terminal velocity)
+    this.player.vy = Math.min(
+      this.player.maxFallSpeed,
+      this.player.vy + this.player.gravity * deltaTime
+    );
     this.player.y += this.player.vy * deltaTime;
     this.player.onGround = false;
 
