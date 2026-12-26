@@ -180,24 +180,34 @@ export class Game {
   }
 
   drawInversionBanner(ctx) {
-    const isWarning = this.inversionTimer <= 1.5;
-    if (!this.input.reversed && !isWarning) return;
+    const isWarning = this.inversionTimer <= 2.0;
+    const nextMode = this.input.reversed ? 'NORMAL' : 'REVERSED';
 
     ctx.save();
     ctx.font = 'bold 14px system-ui, sans-serif';
     ctx.textAlign = 'center';
 
     if (isWarning) {
-      const nextMode = this.input.reversed ? 'NORMAL' : 'REVERSED';
-      ctx.fillStyle = 'rgba(245, 158, 11, 0.9)';
+      ctx.fillStyle = 'rgba(245, 158, 11, 0.95)';
       ctx.fillText(
-        `Switching to ${nextMode} in ${this.inversionTimer.toFixed(1)}s`,
+        `⚠ Controls flipping to ${nextMode} in ${this.inversionTimer.toFixed(1)}s!`,
         this.width / 2,
         28
       );
     } else if (this.input.reversed) {
-      ctx.fillStyle = 'rgba(244, 63, 94, 0.9)';
-      ctx.fillText('CONTROLS REVERSED (LEFT ↔ RIGHT)', this.width / 2, 28);
+      ctx.fillStyle = 'rgba(244, 63, 94, 0.95)';
+      ctx.fillText(
+        `CONTROLS REVERSED (LEFT ↔ RIGHT) • Normal in ${this.inversionTimer.toFixed(1)}s`,
+        this.width / 2,
+        28
+      );
+    } else {
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.9)';
+      ctx.fillText(
+        `Next inversion in ${this.inversionTimer.toFixed(1)}s`,
+        this.width / 2,
+        28
+      );
     }
 
     ctx.restore();
