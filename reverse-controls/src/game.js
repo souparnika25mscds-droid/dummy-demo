@@ -156,6 +156,9 @@ export class Game {
       this.ui.controlMode.textContent = this.input.reversed ? 'REVERSED' : 'NORMAL';
       this.ui.controlMode.style.color = this.input.reversed ? '#f43f5e' : '#38bdf8';
     }
+    if (this.ui.statusPill) {
+      this.ui.statusPill.classList.toggle('reversed', this.input.reversed);
+    }
     if (this.ui.score) {
       this.ui.score.textContent = String(this.score);
     }

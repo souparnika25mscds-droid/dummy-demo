@@ -5,6 +5,7 @@ const canvas = document.getElementById('game-canvas');
 const ctx = canvas.getContext('2d');
 
 const ui = {
+  statusPill: document.getElementById('status'),
   controlMode: document.getElementById('control-mode'),
   score: document.getElementById('score'),
   timer: document.getElementById('timer'),

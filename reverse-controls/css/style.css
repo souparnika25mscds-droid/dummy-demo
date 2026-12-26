@@ -64,6 +64,11 @@ body {
   color: #38bdf8;
 }
 
+.stat-pill.reversed {
+  border-color: #f43f5e;
+  background-color: rgba(244, 63, 94, 0.12);
+}
+
 #restart-btn {
   background-color: #22c55e;
   color: #0f172a;
