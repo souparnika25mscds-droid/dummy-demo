@@ -2,11 +2,11 @@
  * Core game state, update, and rendering logic.
  */
 export class Game {
-  constructor(width, height, input, controlModeEl) {
+  constructor(width, height, input, ui = {}) {
     this.width = width;
     this.height = height;
     this.input = input;
-    this.controlModeEl = controlModeEl;
+    this.ui = ui;
 
     this.groundHeight = 64;
     this.platforms = [
@@ -25,31 +25,89 @@ export class Game {
       alpha: (i % 4) * 0.15 + 0.35,
     }));
 
+    this.reset();
+  }
+
+  reset() {
+    this.score = 0;
+    this.elapsedTime = 0;
+    this.isRunning = true;
+    this.input.reversed = false;
+
     this.player = {
       x: 80,
-      y: height - this.groundHeight - 40,
+      y: this.height - this.groundHeight - 40,
       width: 32,
       height: 40,
       vx: 0,
       vy: 0,
       speed: 260,
-      jumpForce: 460,
+      jumpForce: 480,
       gravity: 1100,
       onGround: true,
       color: '#4ade80',
     };
+
+    this.syncUI();
   }
 
   update(deltaTime) {
-    const { x } = this.input.getMovementVector();
+    if (!this.isRunning) return;
+
+    this.elapsedTime += deltaTime;
+
+    const { x, y } = this.input.getMovementVector();
     this.player.vx = x * this.player.speed;
     this.player.x += this.player.vx * deltaTime;
 
     // Keep player within horizontal canvas bounds
     this.player.x = Math.max(0, Math.min(this.width - this.player.width, this.player.x));
 
-    if (this.controlModeEl) {
-      this.controlModeEl.textContent = this.input.reversed ? 'REVERSED' : 'NORMAL';
+    // Jump when on ground
+    const wantsJump = y < 0 || this.input.keys.has('Space');
+    if (wantsJump && this.player.onGround) {
+      this.player.vy = -this.player.jumpForce;
+      this.player.onGround = false;
+    }
+
+    // Apply gravity
+    this.player.vy += this.player.gravity * deltaTime;
+    const prevBottom = this.player.y + this.player.height;
+    this.player.y += this.player.vy * deltaTime;
+    this.player.onGround = false;
+
+    // Platform collision (landing on top)
+    for (const platform of this.platforms) {
+      const withinX =
+        this.player.x + this.player.width > platform.x &&
+        this.player.x < platform.x + platform.width;
+      const crossedTop =
+        prevBottom <= platform.y &&
+        this.player.y + this.player.height >= platform.y;
+
+      if (withinX && crossedTop && this.player.vy >= 0) {
+        this.player.y = platform.y - this.player.height;
+        this.player.vy = 0;
+        this.player.onGround = true;
+        break;
+      }
+    }
+
+    this.syncUI();
+  }
+
+  syncUI() {
+    if (this.ui.controlMode) {
+      this.ui.controlMode.textContent = this.input.reversed ? 'REVERSED' : 'NORMAL';
+    }
+    if (this.ui.score) {
+      this.ui.score.textContent = String(this.score);
+    }
+    if (this.ui.timer) {
+      const totalSeconds = Math.floor(this.elapsedTime);
+      const mins = String(Math.floor(totalSeconds / 60)).padStart(2, '0');
+      const secs = String(totalSeconds % 60).padStart(2, '0');
+      this.ui.timer.textContent = `${mins}:${secs}`;
     }
   }
 
